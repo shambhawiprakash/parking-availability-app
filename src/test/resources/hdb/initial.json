@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "timestamp": "2026-12-03T10:00:00+08:00",
+      "carpark_data": [
+        {
+          "carpark_number": "ACB",
+          "update_datetime": "2026-12-03T07:00:00",
+          "carpark_info": [{"lot_type": "C", "lots_available": "8", "total_lots": "40"}]
+        },
+        {
+          "carpark_number": "ACM",
+          "update_datetime": "2026-12-03T01:59:45Z",
+          "carpark_info": [{"lot_type": "C", "lots_available": "2", "total_lots": "24"}]
+        },
+        {
+          "carpark_number": "ACB",
+          "update_datetime": "2026-12-03T09:59:50",
+          "carpark_info": [{"lot_type": "Y", "lots_available": "4", "total_lots": "7"}]
+        },
+        {
+          "carpark_number": "AH1",
+          "carpark_info": [{"lot_type": "H", "lots_available": "2", "total_lots": "2"}]
+        }
+      ]
+    }
+  ]
+}

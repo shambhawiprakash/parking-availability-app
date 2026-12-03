@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "timestamp": "2026-12-03T10:01:00+08:00",
+      "carpark_data": [
+        {
+          "carpark_number": "ACB",
+          "update_datetime": "unparseable",
+          "carpark_info": [{"lot_type": "C", "lots_available": "0", "total_lots": "40"}]
+        }
+      ]
+    }
+  ]
+}
