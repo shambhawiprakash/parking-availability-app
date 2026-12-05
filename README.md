@@ -18,7 +18,7 @@ Use the test service to run the automated tests in a separate container.
 docker compose --profile test run --build --rm test
 ```
 
-The tests use local fixtures and a stubbed upstream. **Docker verification is pending** for the image build, service startup, test container, and volume across a container restart. The full Maven run passed 55 tests outside Docker, and a local fixture run of the packaged app confirmed the HTTP examples below. [Verification log](AI.md)
+The tests use local fixtures and a stubbed upstream. **Docker Compose verification passed on 5 December 2026.** All 55 tests passed in the test container. The runtime image built, the app started and accepted live HDB data, and the app restored its snapshot from the named volume after a container restart. The HTTP examples below come from a separate local fixture run. [Verification log](AI.md#docker-compose-verification)
 
 ## API
 

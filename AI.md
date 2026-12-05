@@ -45,7 +45,7 @@ I limited this work to the service scaffold and static directory. Codex added th
 | `shasum -a 256 src/main/resources/hdb-carpark-information.csv` | Matched the bundled attribution note and the original download's digest. |
 | `ruby -ryaml -e 'services = YAML.load_file("compose.yaml").fetch("services"); abort unless services.fetch("app").fetch("build").fetch("target") == "runtime" && services.fetch("test").fetch("profiles") == ["test"] && services.fetch("test").fetch("build").fetch("target") == "test"; puts "Compose YAML and stage names match"'` | Parsed Compose YAML and confirmed the expected profile and Dockerfile stage names. |
 
-The temporary JDK 21.0.8 and Maven 3.9.11 lived under `/tmp` for verification. The reviewer workflow uses Docker Compose. A Docker-enabled run of the build and test service remains pending.
+The temporary JDK 21.0.8 and Maven 3.9.11 lived under `/tmp` for this phase's verification. The later Docker run is recorded in [Docker Compose verification](#docker-compose-verification).
 
 ### Concrete AI mistake
 
@@ -61,7 +61,7 @@ The snapshot is unavailable at the five-minute boundary, measured from the sourc
 
 - `JAVA_HOME=/tmp/wego-phase1.odm7s7/zulu21.44.17-ca-jdk21.0.8-macosx_aarch64 /tmp/wego-phase1.odm7s7/apache-maven-3.9.11/bin/mvn -o -B -ntp -Dmaven.repo.local=/tmp/wego-phase1.odm7s7/m2 clean verify` built the executable JAR and passed **27 tests**, with zero failures, errors, or skips. The run included 24 Phase 2 cases and the three existing Phase 1 checks. Phase 2 used local JSON fixtures, a controlled clock, stubbed HTTP responses, temporary files, and a Spring context that verifies polling starts automatically. It covered HTTP `429`, timeout and cancellation, invalid payloads, initial unavailability, expiry, stale state across equal or older responses, restart restoration, replacement failure and recovery, reduced coverage, zero availability, and old row timestamps.
 - `ruby -ryaml -e 'compose = YAML.load_file("compose.yaml"); app = compose.fetch("services").fetch("app"); abort unless app.fetch("environment").fetch("AVAILABILITY_SNAPSHOT_PATH") == "/data/hdb-availability.json" && app.fetch("volumes").include?("availability-data:/data") && compose.fetch("volumes").key?("availability-data"); puts "Compose YAML declares the snapshot path and named volume"'` confirmed those Compose declarations statically.
-- **Docker and Compose verification is pending.** Docker Desktop cannot run on this Mac's Ventura 13.4 installation with the installed Docker version. No Phase 2 image build, container startup, or container restart was verified. The fixture suite used no live HDB requests.
+- Phase 2 used local fixtures without live HDB requests. Docker Desktop was unavailable during this phase. The later image build, live startup, and restart check are recorded in [Docker Compose verification](#docker-compose-verification).
 
 ### Concrete AI mistake
 
@@ -77,7 +77,7 @@ The endpoint requires WGS84 latitude and longitude, defaults to a 1,000-metre ra
 
 - `JAVA_HOME=/tmp/wego-phase1.odm7s7/zulu21.44.17-ca-jdk21.0.8-macosx_aarch64 /tmp/wego-phase1.odm7s7/apache-maven-3.9.11/bin/mvn -o -B -ntp -Dmaven.repo.local=/tmp/wego-phase1.odm7s7/m2 -Dtest=NearbyCarParksControllerTest test` passed all 28 endpoint cases, with zero failures, errors, or skips. Spring MVC tests used the real bundled directory, existing HDB fixtures, temporary snapshots, and a fixed clock. They covered proximity order, distance and the exact radius boundary, invalid and missing inputs, defaults and pagination, passenger-car and directory filtering, empty results, old and unparseable row timestamps, stale response metadata, and `503` before initialization and at expiry.
 - `JAVA_HOME=/tmp/wego-phase1.odm7s7/zulu21.44.17-ca-jdk21.0.8-macosx_aarch64 /tmp/wego-phase1.odm7s7/apache-maven-3.9.11/bin/mvn -o -B -ntp -Dmaven.repo.local=/tmp/wego-phase1.odm7s7/m2 clean verify` built the executable JAR and passed all 55 tests, with zero failures, errors, or skips. This includes the 28 endpoint cases and 27 existing checks. `git diff --check` exited successfully.
-- **Docker and Compose verification is still pending.** Verification used the available Java 21 and Maven 3.9.11 setup and local fixtures.
+- Phase 3 used the available Java 21 and Maven 3.9.11 setup and local fixtures. The same suite later passed in the [Docker Compose test container](#docker-compose-verification).
 
 **Phase 3 AI mistake.** Pending evidence. Both recorded Phase 3 Maven runs passed. Concrete cases from Phases 1 and 2 are documented in their respective entries.
 
@@ -85,7 +85,10 @@ The endpoint requires WGS84 latitude and longitude, defaults to a 1,000-metre ra
 
 I delegated the README and design notes to Codex and kept the task at documentation scope. Codex compared the docs with the controller, snapshot implementation, Dockerfile, and Compose configuration. It checked the README requests against the existing packaged JAR on loopback using the Phase 2 JSON fixture and temporary snapshot paths. The app returned a populated `200`, an empty `200`, `400` for both an invalid latitude and an oversized page, and `503` with a fixture upstream failure and no usable snapshot. The README examples use the JSON observed in that check. The design notes capture the timestamp and coverage assumptions and the approach to investigating a distance discrepancy.
 
-## Pending updates
+## Docker Compose verification
 
-- **Docker acceptance.** Run the README startup and test commands and verify the named volume across a container restart on a Docker-enabled machine. Record the outcomes here. The installed Docker Desktop version on this Mac requires a newer macOS than Ventura 13.4.
-- **Final review.** Review the three documents and rehearse the reviewer workflow before submission.
+On 5 December 2026, I asked Codex to recheck the Docker workflow. Codex used Docker Engine 29.10.1 and Compose v5.8.1 in an isolated Compose project with a temporary host port and its own named volume.
+
+- `docker compose --profile test run --build --rm test` built the test image and reported `BUILD SUCCESS` with **55 tests, zero failures, zero errors, and zero skips**. The first build attempt could not find `docker-credential-desktop`. Adding `~/.docker/bin` to the terminal `PATH` resolved it.
+- `docker compose up --build -d app` built and started the runtime image. The app loaded 2,276 static car parks and accepted a live HDB snapshot. The nearby search returned `200` with 11 matches at the time of the check. A search outside coverage returned an empty `200`, and an invalid latitude returned `400`.
+- `docker compose exec -T app cat /data/hdb-availability.json` confirmed that the app saved the snapshot. Docker inspection confirmed the named volume was mounted at `/data`. After `docker compose restart app`, the service log showed the same saved source timestamp and 2,010 car park IDs. The search returned `200` with `stale: true`. Codex removed the temporary project and its verification volume after the check.

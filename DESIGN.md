@@ -29,4 +29,4 @@ The service therefore accepts any strictly newer payload that passes validation,
 
 With more time, I would record feed age, refresh outcome, and the count of matched directory IDs over a longer window. That would make a well-formed partial response easier to diagnose and provide evidence for any future coverage policy. Routing distance, spatial indexing, snapshot history, adaptive retries, and multi-instance coordination are deferred. The current design targets a single service and a small directory.
 
-The offline Maven suite passed 55 tests. Docker image build, Compose startup and tests, and persistence across a container restart remain pending on a Docker-enabled machine. [Verification log](AI.md)
+The Docker Compose test suite passed all 55 tests. The runtime image built and started, the app accepted live HDB data, and the named volume preserved the snapshot across a container restart. The first checked search after the restart returned `200` with `stale: true` using the restored snapshot. [Verification log](AI.md#docker-compose-verification)
